@@ -1,103 +1,122 @@
-import Image from "next/image";
+'use client';
+
+import { useState } from 'react';
+import Header from '../components/Header';
+import IDLIXBanner from '../components/IDLIXBanner';
+import SearchSection from '../components/SearchSection';
+import MovieGrid from '../components/MovieGrid';
+import MovieDetailModal from '../components/MovieDetailModal';
+import VideoPlayer from '../components/VideoPlayer';
+import { 
+  movies, 
+  Movie 
+} from '../data/movies';
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isVideoPlayerOpen, setIsVideoPlayerOpen] = useState(false);
+  const [videoMovie, setVideoMovie] = useState<Movie | null>(null);
+  const [searchResults, setSearchResults] = useState<Movie[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
+  const handlePlayMovie = (movie: Movie) => {
+    setVideoMovie(movie);
+    setIsVideoPlayerOpen(true);
+    setIsModalOpen(false);
+  };
+
+  const handleMovieDetails = (movie: Movie) => {
+    setSelectedMovie(movie);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedMovie(null);
+  };
+
+  const handleCloseVideoPlayer = () => {
+    setIsVideoPlayerOpen(false);
+    setVideoMovie(null);
+  };
+
+  const handleSearch = (query: string) => {
+    if (query.trim()) {
+      const results = movies.filter(movie => 
+        movie.title.toLowerCase().includes(query.toLowerCase()) ||
+        movie.genre.some(genre => genre.toLowerCase().includes(query.toLowerCase()))
+      );
+      setSearchResults(results);
+      setIsSearching(true);
+    } else {
+      setSearchResults([]);
+      setIsSearching(false);
+    }
+  };
+
+  const getSimilarMovies = (movie: Movie) => {
+    return movies
+      .filter((m: Movie) => 
+        m.id !== movie.id && 
+        m.genre.some((genre: string) => movie.genre.includes(genre))
+      )
+      .slice(0, 8);
+  };
+
+  // Get featured movies (first 12 for grid display)
+  const featuredMovies = movies.slice(0, 12);
+
+  return (
+    <div className="min-h-screen bg-black">
+      {/* Header */}
+      <Header />
+
+      {/* Main Content */}
+      <div className="pt-16">
+        {/* IDLIX Style Banner Ads */}
+        <IDLIXBanner className="py-6" />
+
+        {/* Search Section */}
+        <SearchSection onSearch={handleSearch} />
+
+        {/* Content */}
+        {isSearching ? (
+          <div className="py-8">
+            <MovieGrid
+              title={`Search Results (${searchResults.length} found)`}
+              movies={searchResults}
+              onPlayMovie={handlePlayMovie}
+              onMovieDetails={handleMovieDetails}
             />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+          </div>
+        ) : (
+          <div className="py-8">
+            {/* Featured Section */}
+            <MovieGrid
+              title="FEATURED"
+              movies={featuredMovies}
+              onPlayMovie={handlePlayMovie}
+              onMovieDetails={handleMovieDetails}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Modals */}
+      <MovieDetailModal
+        movie={selectedMovie}
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        onPlay={handlePlayMovie}
+        similarMovies={selectedMovie ? getSimilarMovies(selectedMovie) : []}
+      />
+
+      <VideoPlayer
+        movie={videoMovie!}
+        isOpen={isVideoPlayerOpen}
+        onClose={handleCloseVideoPlayer}
+      />
     </div>
   );
 }
